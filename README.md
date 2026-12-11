@@ -112,8 +112,8 @@ draft: false
 - En las notas, enlázalas como Markdown normal:
   `![Caracal](public/imagenes/carakal.png)` — el sitio se encarga de
   convertir la ruta a `/imagenes/carakal.png`.
-- Ejemplo ya incluido en `3_Hangar/Caracal.md` (usa `placeholder.svg`;
-  sustitúyelo por tus capturas reales).
+- Si una nave no tiene captura aún, usa `public/imagenes/placeholder.svg`
+  como marcador.
 
 ## Publicar en GitHub Pages
 
@@ -143,7 +143,7 @@ draft: false
 ## Notas
 
 - `draft: true` oculta la entrada del blog publicado (aparece igual en local).
-- Las notas fuera de las carpetas `0_`–`3_` (como `Bienvenido.md` o las
-  plantillas) no se publican.
+- Las notas fuera de las carpetas `0_`–`3_` (como las plantillas de
+  `9_Plantillas/`) no se publican.
 - Este proyecto es ficción inspirada en EVE Online; EVE Online es marca de
   CCP Games.

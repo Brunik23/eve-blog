@@ -11,10 +11,10 @@
             "id": "84eeb9936e391864",
             "type": "leaf",
             "state": {
-              "type": "graph",
+              "type": "empty",
               "state": {},
-              "icon": "lucide-git-fork",
-              "title": "Vista gráfica"
+              "icon": "lucide-file",
+              "title": "Nueva pestaña"
             }
           }
         ]
@@ -155,6 +155,7 @@
             "state": {
               "type": "outline",
               "state": {
+                "file": "2_LibroMayor/2027-01-01-reparaciones-caracal.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -184,17 +185,22 @@
   "active": "ad6240684f23993b",
   "lastOpenFiles": [
     "dist/index.html",
-    "dist/hangar/caracal/index.html",
+    "dist/misiones/index.html",
+    "dist/misiones",
+    "dist/libro-mayor/index.html",
+    "dist/libro-mayor",
     "dist/hangar/index.html",
-    "dist/hangar/caracal",
     "dist/hangar",
-    "dist/diario/2027-01-01-primera-salida/index.html",
     "dist/diario/index.html",
-    "dist/diario/2027-01-01-primera-salida",
     "dist/diario",
-    "dist/dia/2027-01-01/index.html",
-    "dist/dia/2027-01-01",
+    "dist/_astro/_astro_content.BgIr4Nmk.css",
+    "dist/_astro",
+    "dist/imagenes/placeholder.svg",
     "dist/favicon.svg",
+    "2_LibroMayor/2027-01-01-impuestos-corporacion.md",
+    "2_LibroMayor/2027-01-01-contrato-caceria.md",
+    "1_Misiones/2027-01-01-caceria-piratas-kehjarta.md",
+    "0_Diario/2027-01-01-primera-salida.md",
     "node_modules/yaml-language-server/README.md",
     "node_modules/yaml-language-server/CONTRIBUTING.md",
     "node_modules/yaml-language-server/CHANGELOG.md",
@@ -216,11 +222,6 @@
     "node_modules/prettier/README.md",
     "node_modules/@astrojs/astro2tsx/node_modules/@napi-rs/wasm-runtime/README.md",
     "node_modules/@astrojs/language-server/README.md",
-    "node_modules/vscode-languageserver/node_modules/vscode-languageserver-protocol/README.md",
-    "node_modules/@tybys/wasm-util/README.md",
-    "node_modules/yargs/README.md",
-    "node_modules/vscode-languageserver/node_modules/vscode-jsonrpc/README.md",
-    "dist/imagenes/placeholder.svg",
     "public/imagenes/placeholder.svg",
     "public/favicon.svg"
   ]
