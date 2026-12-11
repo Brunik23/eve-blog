@@ -1,0 +1,53 @@
+{
+  "cascadeColors": true,
+  "colorBackground": true,
+  "palette": [
+    {
+      "id": "diario",
+      "name": "Diario (cian)",
+      "value": "#39c5bb"
+    },
+    {
+      "id": "misiones",
+      "name": "Misiones (rojo)",
+      "value": "#e5534b"
+    },
+    {
+      "id": "libromayor",
+      "name": "Libro Mayor (verde)",
+      "value": "#57ab5a"
+    },
+    {
+      "id": "hangar",
+      "name": "Hangar (oro)",
+      "value": "#d4a017"
+    },
+    {
+      "id": "plantillas",
+      "name": "Plantillas (gris)",
+      "value": "#8b949e"
+    }
+  ],
+  "fileColors": [
+    {
+      "path": "0_Diario",
+      "color": "diario"
+    },
+    {
+      "path": "1_Misiones",
+      "color": "misiones"
+    },
+    {
+      "path": "2_LibroMayor",
+      "color": "libromayor"
+    },
+    {
+      "path": "3_Hangar",
+      "color": "hangar"
+    },
+    {
+      "path": "9_Plantillas",
+      "color": "plantillas"
+    }
+  ]
+}
