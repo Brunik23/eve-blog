@@ -31,6 +31,10 @@ jobs:
 
   deploy:
     needs: build
+    # GitHub Pages solo funciona en repos públicos: mientras el repo esté
+    # privado (fase de pruebas), este paso se omite. Al hacerlo público,
+    # vuelve a desplegar (usa "Run workflow" o haz un push).
+    if: github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
