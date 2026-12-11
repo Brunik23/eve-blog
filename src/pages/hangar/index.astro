@@ -1,0 +1,42 @@
+---
+import { ruta } from '../../lib/url';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { iskCorto } from '../../lib/isk';
+import { fechaCorta } from '../../lib/fechas';
+
+const naves = (await getCollection('hangar', (e) => !e.data.draft)).sort((a, b) =>
+  a.data.nombre.localeCompare(b.data.nombre, 'es')
+);
+
+const claseEstado = (estado: string) =>
+  estado === 'operativa' ? 'verde' : estado === 'en reparación' ? 'oro' : '';
+---
+
+<BaseLayout titulo="Hangar">
+  <header class="encabezado-seccion">
+    <div class="ruta"><a href={ruta("/")}>Oficina</a> / Hangar</div>
+    <h1>HANGAR</h1>
+    <p class="vacio-panel">Inventario de naves: fito, estado y valor. Un archivo = una nave.</p>
+  </header>
+
+  {naves.length > 0 ? (
+    <div class="rejilla rejilla-3">
+      {naves.map((n) => (
+        <a class="ficha" href={ruta(`/hangar/${n.id}/`)}>
+          <span class="ficha-fecha">{fechaCorta(n.data.fecha_actualizacion)}</span>
+          <h3 class="ficha-titulo">{n.data.nombre}</h3>
+          <p class="ficha-resumen">
+            <span class="etiqueta cian">{n.data.clase}</span>
+            <span class={`etiqueta ${claseEstado(n.data.estado)}`}>{n.data.estado}</span>
+            {n.data.valor_isk !== undefined && (
+              <span class="etiqueta oro">{iskCorto(n.data.valor_isk)}</span>
+            )}
+          </p>
+        </a>
+      ))}
+    </div>
+  ) : (
+    <div class="panel"><p class="vacio-panel">Hangar vacío.</p></div>
+  )}
+</BaseLayout>

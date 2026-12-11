@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Imagen pendiente">
+  <rect width="640" height="360" fill="#0d1117"/>
+  <rect x="8" y="8" width="624" height="344" fill="none" stroke="#232a38" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="320" y="165" text-anchor="middle" font-family="monospace" font-size="26" fill="#d4a017" letter-spacing="4">IMAGEN PENDIENTE</text>
+  <text x="320" y="205" text-anchor="middle" font-family="monospace" font-size="14" fill="#8b949e">Arrastra tu captura a public/imagenes/</text>
+  <text x="320" y="230" text-anchor="middle" font-family="monospace" font-size="14" fill="#8b949e">y actualiza la ruta en la nota</text>
+</svg>

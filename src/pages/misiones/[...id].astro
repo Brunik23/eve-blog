@@ -1,0 +1,49 @@
+---
+import { ruta } from '../../lib/url';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { fechaCorta, claveFecha } from '../../lib/fechas';
+import { isk } from '../../lib/isk';
+
+export async function getStaticPaths() {
+  const entradas = await getCollection('misiones', (e) => !e.data.draft);
+  return entradas.map((entrada) => ({
+    params: { id: entrada.id },
+    props: { entrada },
+  }));
+}
+
+const { entrada } = Astro.props;
+const { Content } = await render(entrada);
+const { titulo, fecha, sector, seguridad, agente, contrato, recompensa_isk, naves, resultado } =
+  entrada.data;
+
+const claseSeguridad = seguridad >= 0.8 ? 'verde' : seguridad >= 0.5 ? 'oro' : 'rojo';
+const claseResultado =
+  resultado === 'completada' ? 'verde' : resultado === 'fallida' ? 'rojo' : 'oro';
+---
+
+<BaseLayout titulo={titulo}>
+  <header class="encabezado-seccion">
+    <div class="ruta">
+      <a href={ruta("/")}>Oficina</a> / <a href={ruta("/misiones/")}>Misiones</a> / {fechaCorta(fecha)}
+    </div>
+    <h1>{titulo}</h1>
+    <p>
+      <a class="etiqueta oro" href={ruta(`/dia/${claveFecha(fecha)}/`)}>
+        Registro completo del {fechaCorta(fecha)} →
+      </a>
+      <span class={`etiqueta ${claseSeguridad}`}>seguridad {seguridad.toFixed(1)}</span>
+      <span class={`etiqueta ${claseResultado}`}>{resultado}</span>
+      <span class="etiqueta cian">{sector}</span>
+      {agente && <span class="etiqueta">Agente: {agente}</span>}
+      {naves.map((n) => <span class="etiqueta">{n}</span>)}
+      <span class="etiqueta oro">{isk(recompensa_isk)}</span>
+    </p>
+    {contrato && <p class="vacio-panel">Contrato: {contrato}</p>}
+  </header>
+
+  <article class="panel entry">
+    <Content />
+  </article>
+</BaseLayout>

@@ -1,0 +1,22 @@
+---
+import { ruta } from '../lib/url';
+import type { CollectionEntry } from 'astro:content';
+import { fechaCorta } from '../lib/fechas';
+
+interface Props {
+  entrada: CollectionEntry<'diario'>;
+}
+
+const { entrada } = Astro.props;
+const { titulo, fecha, ubicacion, naves, animo } = entrada.data;
+---
+
+<a class="ficha" href={ruta(`/diario/${entrada.id}/`)}>
+  <span class="ficha-fecha">{fechaCorta(fecha)}</span>
+  <h3 class="ficha-titulo">{titulo}</h3>
+  <p class="ficha-resumen">
+    {ubicacion && <span class="etiqueta cian">{ubicacion}</span>}
+    {animo && <span class="etiqueta oro">{animo}</span>}
+    {naves.map((n) => <span class="etiqueta">{n}</span>)}
+  </p>
+</a>

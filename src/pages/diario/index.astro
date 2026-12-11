@@ -1,0 +1,26 @@
+---
+import { ruta } from '../../lib/url';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FichaDiario from '../../components/FichaDiario.astro';
+import { getCollection } from 'astro:content';
+
+const entradas = (await getCollection('diario', (e) => !e.data.draft)).sort(
+  (a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf()
+);
+---
+
+<BaseLayout titulo="Diario personal">
+  <header class="encabezado-seccion">
+    <div class="ruta"><a href={ruta("/")}>Oficina</a> / Diario personal</div>
+    <h1>DIARIO PERSONAL</h1>
+    <p class="vacio-panel">Voz del sujeto. Anotaciones en primera persona, sin censura.</p>
+  </header>
+
+  {entradas.length > 0 ? (
+    <div class="rejilla rejilla-2">
+      {entradas.map((e) => <FichaDiario entrada={e} />)}
+    </div>
+  ) : (
+    <div class="panel"><p class="vacio-panel">Aún no hay entradas en el diario.</p></div>
+  )}
+</BaseLayout>

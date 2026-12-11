@@ -1,0 +1,9 @@
+{
+  "attachmentFolderPath": "public/imagenes",
+  "useMarkdownLinks": true,
+  "alwaysUpdateLinks": true,
+  "newLinkFormat": "shortest",
+  "templates": {
+    "folder": "9_Plantillas"
+  }
+}

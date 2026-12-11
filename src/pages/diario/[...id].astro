@@ -1,0 +1,39 @@
+---
+import { ruta } from '../../lib/url';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { fechaCorta, claveFecha } from '../../lib/fechas';
+
+export async function getStaticPaths() {
+  const entradas = await getCollection('diario', (e) => !e.data.draft);
+  return entradas.map((entrada) => ({
+    params: { id: entrada.id },
+    props: { entrada },
+  }));
+}
+
+const { entrada } = Astro.props;
+const { Content } = await render(entrada);
+const { titulo, fecha, ubicacion, naves, animo } = entrada.data;
+---
+
+<BaseLayout titulo={titulo}>
+  <header class="encabezado-seccion">
+    <div class="ruta">
+      <a href={ruta("/")}>Oficina</a> / <a href={ruta("/diario/")}>Diario</a> / {fechaCorta(fecha)}
+    </div>
+    <h1>{titulo}</h1>
+    <p>
+      <a class="etiqueta oro" href={ruta(`/dia/${claveFecha(fecha)}/`)}>
+        Registro completo del {fechaCorta(fecha)} →
+      </a>
+      {ubicacion && <span class="etiqueta cian">{ubicacion}</span>}
+      {animo && <span class="etiqueta">{animo}</span>}
+      {naves.map((n) => <span class="etiqueta">{n}</span>)}
+    </p>
+  </header>
+
+  <article class="panel entry">
+    <Content />
+  </article>
+</BaseLayout>

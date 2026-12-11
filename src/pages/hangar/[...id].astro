@@ -1,0 +1,43 @@
+---
+import { ruta } from '../../lib/url';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { fechaCorta, claveFecha } from '../../lib/fechas';
+import { isk } from '../../lib/isk';
+
+export async function getStaticPaths() {
+  const naves = await getCollection('hangar', (e) => !e.data.draft);
+  return naves.map((entrada) => ({
+    params: { id: entrada.id },
+    props: { entrada },
+  }));
+}
+
+const { entrada } = Astro.props;
+const { Content } = await render(entrada);
+const { nombre, clase, estado, bodega, valor_isk, fecha_actualizacion } = entrada.data;
+
+const claseEstado = estado === 'operativa' ? 'verde' : estado === 'en reparación' ? 'oro' : '';
+---
+
+<BaseLayout titulo={nombre}>
+  <header class="encabezado-seccion">
+    <div class="ruta">
+      <a href={ruta("/")}>Oficina</a> / <a href={ruta("/hangar/")}>Hangar</a> / {nombre}
+    </div>
+    <h1>{nombre}</h1>
+    <p>
+      <span class="etiqueta cian">{clase}</span>
+      <span class={`etiqueta ${claseEstado}`}>{estado}</span>
+      {bodega && <span class="etiqueta">{bodega}</span>}
+      {valor_isk !== undefined && <span class="etiqueta oro">{isk(valor_isk)}</span>}
+      <a class="etiqueta" href={ruta(`/dia/${claveFecha(fecha_actualizacion)}/`)}>
+        actualizado el {fechaCorta(fecha_actualizacion)} →
+      </a>
+    </p>
+  </header>
+
+  <article class="panel entry">
+    <Content />
+  </article>
+</BaseLayout>

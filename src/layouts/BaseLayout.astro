@@ -1,0 +1,68 @@
+---
+import { ruta } from '../lib/url';
+import { sitio, navegacion } from '../config';
+import '../styles/global.css';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+}
+
+const { titulo, descripcion = sitio.aviso } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} · ${sitio.titulo}` : `${sitio.titulo} · ${sitio.subtitulo}`;
+const rutaActual = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={descripcion} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href={ruta("/favicon.svg")} />
+    <title>{tituloCompleto}</title>
+  </head>
+  <body>
+    <header class="cabecera">
+      <div class="cabecera-superior">
+        <span class="sello">CLASIFICADO</span>
+        <span class="aviso">{sitio.aviso}</span>
+      </div>
+      <div class="cabecera-principal">
+        <div class="marca">
+          <a href={ruta("/")}>
+            <span class="marca-titulo">{sitio.titulo}</span>
+            <span class="marca-subtitulo">{sitio.subtitulo}</span>
+          </a>
+        </div>
+        <div class="identidad">
+          <span class="identidad-etiqueta">Sujeto</span>
+          <span class="identidad-valor">{sitio.personaje}</span>
+          <span class="identidad-etiqueta">Corporación</span>
+          <span class="identidad-valor">{sitio.corporacion}</span>
+        </div>
+      </div>
+      <nav class="navegacion">
+        {navegacion.map((item) => {
+          const activo =
+            item.href === '/' ? rutaActual === '/' : rutaActual.startsWith(item.href);
+          return (
+            <a href={ruta(item.href)} class:list={{ activo }}>{item.etiqueta}</a>
+          );
+        })}
+      </nav>
+    </header>
+
+    <main class="contenido">
+      <slot />
+    </main>
+
+    <footer class="pie">
+      <p>
+        Interceptor de datos · {sitio.personaje} · {sitio.corporacion} ·
+        <span class="pie-isk">New Eden, YC109</span>
+      </p>
+      <p class="pie-nota">Los registros de este archivo son ficción inspirada en EVE Online.</p>
+    </footer>
+  </body>
+</html>

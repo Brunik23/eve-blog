@@ -1,0 +1,33 @@
+---
+import { ruta } from '../../lib/url';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FichaMision from '../../components/FichaMision.astro';
+import { getCollection } from 'astro:content';
+import { iskCorto } from '../../lib/isk';
+
+const entradas = (await getCollection('misiones', (e) => !e.data.draft)).sort(
+  (a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf()
+);
+
+const totalRecompensas = entradas
+  .filter((e) => e.data.resultado === 'completada')
+  .reduce((s, e) => s + e.data.recompensa_isk, 0);
+---
+
+<BaseLayout titulo="Bitácora de misiones">
+  <header class="encabezado-seccion">
+    <div class="ruta"><a href={ruta("/")}>Oficina</a> / Bitácora de misiones</div>
+    <h1>BITÁCORA DE MISIONES</h1>
+    <p class="vacio-panel">
+      Contratos ejecutados: {entradas.length} · Recompensas cobradas: {iskCorto(totalRecompensas)}
+    </p>
+  </header>
+
+  {entradas.length > 0 ? (
+    <div class="rejilla rejilla-2">
+      {entradas.map((e) => <FichaMision entrada={e} />)}
+    </div>
+  ) : (
+    <div class="panel"><p class="vacio-panel">Sin contratos registrados todavía.</p></div>
+  )}
+</BaseLayout>

@@ -1,0 +1,213 @@
+---
+import { ruta } from '../../lib/url';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FichaMision from '../../components/FichaMision.astro';
+import { getCollection, render } from 'astro:content';
+import { claveFecha, fechaCorta, fechaLarga } from '../../lib/fechas';
+import { isk, iskCorto } from '../../lib/isk';
+
+/**
+ * Una página por cada fecha con registros: enlaza misiones, movimientos de ISK,
+ * entradas del diario y naves actualizadas ese día. La fecha es la llave
+ * primaria del archivo.
+ */
+export async function getStaticPaths() {
+  const [diario, misiones, movimientos, naves] = await Promise.all([
+    getCollection('diario', (e) => !e.data.draft),
+    getCollection('misiones', (e) => !e.data.draft),
+    getCollection('libro-mayor', (e) => !e.data.draft),
+    getCollection('hangar', (e) => !e.data.draft),
+  ]);
+
+  const claves = new Set<string>();
+  for (const e of diario) claves.add(claveFecha(e.data.fecha));
+  for (const e of misiones) claves.add(claveFecha(e.data.fecha));
+  for (const e of movimientos) claves.add(claveFecha(e.data.fecha));
+  for (const e of naves) claves.add(claveFecha(e.data.fecha_actualizacion));
+
+  return [...claves].sort().map((fecha) => ({ params: { fecha } }));
+}
+
+const fechaParam = Astro.params.fecha!;
+
+const [diario, misiones, movimientos, naves] = await Promise.all([
+  getCollection('diario', (e) => !e.data.draft),
+  getCollection('misiones', (e) => !e.data.draft),
+  getCollection('libro-mayor', (e) => !e.data.draft),
+  getCollection('hangar', (e) => !e.data.draft),
+]);
+
+const mismaFecha = (f: Date) => claveFecha(f) === fechaParam;
+
+const misionesDia = misiones
+  .filter((e) => mismaFecha(e.data.fecha))
+  .sort((a, b) => a.data.titulo.localeCompare(b.data.titulo, 'es'));
+
+const movimientosDia = movimientos
+  .filter((e) => mismaFecha(e.data.fecha))
+  .sort((a, b) => a.data.concepto.localeCompare(b.data.concepto, 'es'));
+
+const diarioDia = diario
+  .filter((e) => mismaFecha(e.data.fecha))
+  .sort((a, b) => a.data.titulo.localeCompare(b.data.titulo, 'es'));
+
+const navesDia = naves.filter((e) => mismaFecha(e.data.fecha_actualizacion));
+
+const ingresosDia = movimientosDia
+  .filter((e) => e.data.tipo === 'ingreso')
+  .reduce((s, e) => s + e.data.isk, 0);
+const gastosDia = movimientosDia
+  .filter((e) => e.data.tipo === 'gasto')
+  .reduce((s, e) => s + e.data.isk, 0);
+const balanceDia = ingresosDia - gastosDia;
+
+// Navegación al día anterior / siguiente.
+const todasLasClaves = [
+  ...new Set([
+    ...diario.map((e) => claveFecha(e.data.fecha)),
+    ...misiones.map((e) => claveFecha(e.data.fecha)),
+    ...movimientos.map((e) => claveFecha(e.data.fecha)),
+    ...naves.map((e) => claveFecha(e.data.fecha_actualizacion)),
+  ]),
+].sort();
+
+const posicion = todasLasClaves.indexOf(fechaParam);
+const diaAnterior = posicion > 0 ? todasLasClaves[posicion - 1] : null;
+const diaSiguiente =
+  posicion >= 0 && posicion < todasLasClaves.length - 1
+    ? todasLasClaves[posicion + 1]
+    : null;
+
+const [anio, mes, dia] = fechaParam.split('-');
+const diarioRenderizado = await Promise.all(
+  diarioDia.map(async (entrada) => ({
+    entrada,
+    Content: (await render(entrada)).Content,
+  }))
+);
+
+const [fechaObj] = [new Date(Date.UTC(Number(anio), Number(mes) - 1, Number(dia)))];
+const hayAlgo =
+  misionesDia.length + movimientosDia.length + diarioDia.length + navesDia.length > 0;
+---
+
+<BaseLayout titulo={`Registro del ${fechaCorta(fechaObj)}`}>
+  <header class="encabezado-seccion">
+    <div class="ruta"><a href={ruta("/")}>Oficina</a> / Registro diario / {fechaParam}</div>
+    <h1>{fechaLarga(fechaObj).toUpperCase()}</h1>
+    <p class="vacio-panel">
+      LLAVE PRIMARIA: {fechaParam} · {hayAlgo ? 'registros enlazados encontrados' : 'sin registros'}
+    </p>
+  </header>
+
+  {!hayAlgo && (
+    <div class="panel">
+      <p class="vacio-panel">No hay registros para esta fecha.</p>
+    </div>
+  )}
+
+  {misionesDia.length > 0 && (
+    <section class="panel separador">
+      <h2 class="panel-titulo">Misiones del día <span>{misionesDia.length}</span></h2>
+      <div class="rejilla rejilla-2">
+        {misionesDia.map((e) => <FichaMision entrada={e} />)}
+      </div>
+    </section>
+  )}
+
+  {movimientosDia.length > 0 && (
+    <section class="panel separador">
+      <h2 class="panel-titulo">Movimientos de ISK <span>balance {isk(balanceDia)}</span></h2>
+      <div class="cifras" style="margin-bottom: 1rem">
+        <div class="cifra">
+          <div class="cifra-etiqueta">Ingresos</div>
+          <div class="cifra-valor positivo">{iskCorto(ingresosDia)}</div>
+        </div>
+        <div class="cifra">
+          <div class="cifra-etiqueta">Gastos</div>
+          <div class="cifra-valor negativo">{iskCorto(gastosDia)}</div>
+        </div>
+        <div class="cifra">
+          <div class="cifra-etiqueta">Balance</div>
+          <div class:list={['cifra-valor', balanceDia >= 0 ? 'positivo' : 'negativo']}>
+            {iskCorto(balanceDia)}
+          </div>
+        </div>
+      </div>
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Concepto</th>
+              <th>Categoría</th>
+              <th>Enlace</th>
+              <th class="num">ISK</th>
+            </tr>
+          </thead>
+          <tbody>
+            {movimientosDia.map((e) => (
+              <tr>
+                <td>{e.data.concepto}</td>
+                <td><span class="etiqueta">{e.data.categoria}</span></td>
+                <td>
+                  {e.data.mision && (
+                    <a class="etiqueta cian" href={ruta(`/misiones/${e.data.mision.id}/`)}>
+                      misión →
+                    </a>
+                  )}
+                </td>
+                <td class:list={['num', e.data.tipo]}>
+                  {e.data.tipo === 'ingreso' ? '+' : '−'} {isk(e.data.isk)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  {navesDia.length > 0 && (
+    <section class="panel separador">
+      <h2 class="panel-titulo">Hangar actualizado <span>{navesDia.length}</span></h2>
+      <p>
+        {navesDia.map((n) => (
+          <a class="etiqueta cian" href={ruta(`/hangar/${n.id}/`)}>{n.data.nombre}</a>
+        ))}
+      </p>
+    </section>
+  )}
+
+  {diarioRenderizado.length > 0 && (
+    <section class="panel separador">
+      <h2 class="panel-titulo">Diario personal <span>{diarioRenderizado.length}</span></h2>
+      {diarioRenderizado.map(({ entrada, Content }) => (
+        <article class="entry">
+          <h3>
+            <a href={ruta(`/diario/${entrada.id}/`)}>{entrada.data.titulo}</a>
+            {entrada.data.animo && <span class="etiqueta oro">{entrada.data.animo}</span>}
+            {entrada.data.ubicacion && (
+              <span class="etiqueta cian">{entrada.data.ubicacion}</span>
+            )}
+          </h3>
+          <Content />
+          <hr />
+        </article>
+      ))}
+    </section>
+  )}
+
+  <nav class="dia-nav">
+    {diaAnterior ? (
+      <a href={ruta(`/dia/${diaAnterior}/`)}>← {fechaCorta(new Date(`${diaAnterior}T00:00:00Z`))}</a>
+    ) : (
+      <span class="vacio">←</span>
+    )}
+    <a href={ruta("/")}>Oficina</a>
+    {diaSiguiente ? (
+      <a href={ruta(`/dia/${diaSiguiente}/`)}>{fechaCorta(new Date(`${diaSiguiente}T00:00:00Z`))} →</a>
+    ) : (
+      <span class="vacio">→</span>
+    )}
+  </nav>
+</BaseLayout>

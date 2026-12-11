@@ -1,0 +1,130 @@
+---
+import { ruta } from '../lib/url';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FichaDiario from '../components/FichaDiario.astro';
+import FichaMision from '../components/FichaMision.astro';
+import { getCollection } from 'astro:content';
+import { isk, iskCorto } from '../lib/isk';
+import { fechaCorta } from '../lib/fechas';
+
+const porFechaDesc = (a: { data: { fecha: Date } }, b: { data: { fecha: Date } }) =>
+  b.data.fecha.valueOf() - a.data.fecha.valueOf();
+
+const diario = (await getCollection('diario', (e) => !e.data.draft)).sort(porFechaDesc);
+const misiones = (await getCollection('misiones', (e) => !e.data.draft)).sort(porFechaDesc);
+const movimientos = (await getCollection('libro-mayor', (e) => !e.data.draft)).sort(porFechaDesc);
+const naves = (await getCollection('hangar', (e) => !e.data.draft));
+
+const ingresos = movimientos
+  .filter((m) => m.data.tipo === 'ingreso')
+  .reduce((s, m) => s + m.data.isk, 0);
+const gastos = movimientos
+  .filter((m) => m.data.tipo === 'gasto')
+  .reduce((s, m) => s + m.data.isk, 0);
+const balance = ingresos - gastos;
+
+const completadas = misiones.filter((m) => m.data.resultado === 'completada').length;
+const operativas = naves.filter((n) => n.data.estado === 'operativa').length;
+
+const ultimosMovimientos = movimientos.slice(0, 6);
+---
+
+<BaseLayout titulo="Oficina">
+  <section class="rejilla rejilla-3" style="margin-bottom: 1.6rem">
+    <div class="cifra">
+      <div class="cifra-etiqueta">Balance del archivo</div>
+      <div class:list={['cifra-valor', balance >= 0 ? 'positivo' : 'negativo']}>
+        {iskCorto(balance)}
+      </div>
+    </div>
+    <div class="cifra">
+      <div class="cifra-etiqueta">Misiones completadas</div>
+      <div class="cifra-valor">{completadas} / {misiones.length}</div>
+    </div>
+    <div class="cifra">
+      <div class="cifra-etiqueta">Naves operativas</div>
+      <div class="cifra-valor">{operativas} / {naves.length}</div>
+    </div>
+  </section>
+
+  <section class="rejilla rejilla-2">
+    <div class="panel">
+      <h2 class="panel-titulo">
+        Diario personal <a href={ruta("/diario/")}>ver todo →</a>
+      </h2>
+      {diario.length > 0 ? (
+        <div class="rejilla">
+          {diario.slice(0, 3).map((e) => <FichaDiario entrada={e} />)}
+        </div>
+      ) : (
+        <p class="vacio-panel">Sin registros. El sujeto aún no ha escrito nada.</p>
+      )}
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-titulo">
+        Bitácora de misiones <a href={ruta("/misiones/")}>ver todo →</a>
+      </h2>
+      {misiones.length > 0 ? (
+        <div class="rejilla">
+          {misiones.slice(0, 3).map((e) => <FichaMision entrada={e} />)}
+        </div>
+      ) : (
+        <p class="vacio-panel">Sin contratos registrados.</p>
+      )}
+    </div>
+  </section>
+
+  <section class="panel separador">
+    <h2 class="panel-titulo">
+      Movimientos de ISK <a href={ruta("/libro-mayor/")}>libro mayor completo →</a>
+    </h2>
+    {ultimosMovimientos.length > 0 ? (
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Concepto</th>
+              <th>Categoría</th>
+              <th class="num">ISK</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ultimosMovimientos.map((m) => (
+              <tr>
+                <td>
+                  <a href={ruta(`/dia/${m.data.fecha.toISOString().slice(0, 10)}/`)}>
+                    {fechaCorta(m.data.fecha)}
+                  </a>
+                </td>
+                <td>{m.data.concepto}</td>
+                <td><span class="etiqueta">{m.data.categoria}</span></td>
+                <td class:list={['num', m.data.tipo]}>
+                  {m.data.tipo === 'ingreso' ? '+' : '−'} {isk(m.data.isk)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <p class="vacio-panel">Sin movimientos registrados.</p>
+    )}
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-titulo">
+      Hangar <a href={ruta("/hangar/")}>ver todo →</a>
+    </h2>
+    {naves.length > 0 ? (
+      <p>
+        {naves.map((n) => (
+          <a class="etiqueta cian" href={ruta(`/hangar/${n.id}/`)}>{n.data.nombre}</a>
+        ))}
+      </p>
+    ) : (
+      <p class="vacio-panel">Hangar vacío.</p>
+    )}
+  </section>
+</BaseLayout>

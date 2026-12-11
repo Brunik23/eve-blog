@@ -1,0 +1,27 @@
+---
+import { ruta } from '../lib/url';
+import type { CollectionEntry } from 'astro:content';
+import { fechaCorta } from '../lib/fechas';
+import { isk } from '../lib/isk';
+
+interface Props {
+  entrada: CollectionEntry<'misiones'>;
+}
+
+const { entrada } = Astro.props;
+const { titulo, fecha, sector, seguridad, recompensa_isk, naves, resultado } = entrada.data;
+
+const claseResultado =
+  resultado === 'completada' ? 'verde' : resultado === 'fallida' ? 'rojo' : 'oro';
+---
+
+<a class="ficha" href={ruta(`/misiones/${entrada.id}/`)}>
+  <span class="ficha-fecha">{fechaCorta(fecha)} · seguridad {seguridad.toFixed(1)}</span>
+  <h3 class="ficha-titulo">{titulo}</h3>
+  <p class="ficha-resumen">
+    <span class={`etiqueta ${claseResultado}`}>{resultado}</span>
+    <span class="etiqueta cian">{sector}</span>
+    {naves.map((n) => <span class="etiqueta">{n}</span>)}
+    <span class="etiqueta oro">{isk(recompensa_isk)}</span>
+  </p>
+</a>

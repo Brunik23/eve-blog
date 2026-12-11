@@ -1,0 +1,111 @@
+---
+import { ruta } from '../../lib/url';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { isk, iskCorto } from '../../lib/isk';
+import { fechaCorta, claveFecha, etiquetaMes } from '../../lib/fechas';
+
+const entradas = (await getCollection('libro-mayor', (e) => !e.data.draft)).sort(
+  (a, b) =>
+    b.data.fecha.valueOf() - a.data.fecha.valueOf() ||
+    a.data.concepto.localeCompare(b.data.concepto)
+);
+
+const ingresos = entradas
+  .filter((e) => e.data.tipo === 'ingreso')
+  .reduce((s, e) => s + e.data.isk, 0);
+const gastos = entradas
+  .filter((e) => e.data.tipo === 'gasto')
+  .reduce((s, e) => s + e.data.isk, 0);
+const balance = ingresos - gastos;
+
+// Agrupar por mes, del más reciente al más antiguo.
+const meses = new Map<string, typeof entradas>();
+for (const e of entradas) {
+  const clave = etiquetaMes(e.data.fecha);
+  if (!meses.has(clave)) meses.set(clave, []);
+  meses.get(clave)!.push(e);
+}
+---
+
+<BaseLayout titulo="Libro Mayor">
+  <header class="encabezado-seccion">
+    <div class="ruta"><a href={ruta("/")}>Oficina</a> / Libro Mayor</div>
+    <h1>LIBRO MAYOR</h1>
+    <p class="vacio-panel">Registro de ingresos y gastos de ISK. Un archivo = un asiento.</p>
+  </header>
+
+  <section class="cifras" style="margin-bottom: 1.6rem">
+    <div class="cifra">
+      <div class="cifra-etiqueta">Ingresos</div>
+      <div class="cifra-valor positivo">{iskCorto(ingresos)}</div>
+    </div>
+    <div class="cifra">
+      <div class="cifra-etiqueta">Gastos</div>
+      <div class="cifra-valor negativo">{iskCorto(gastos)}</div>
+    </div>
+    <div class="cifra">
+      <div class="cifra-etiqueta">Balance</div>
+      <div class:list={['cifra-valor', balance >= 0 ? 'positivo' : 'negativo']}>
+        {iskCorto(balance)}
+      </div>
+    </div>
+    <div class="cifra">
+      <div class="cifra-etiqueta">Asientos</div>
+      <div class="cifra-valor">{entradas.length}</div>
+    </div>
+  </section>
+
+  {[...meses.entries()].map(([mes, asientos]) => {
+    const totalMes = asientos.reduce(
+      (s, e) => s + (e.data.tipo === 'ingreso' ? e.data.isk : -e.data.isk),
+      0
+    );
+    return (
+      <section class="panel separador">
+        <h2 class="panel-titulo">
+          {mes}
+          <span>balance {isk(totalMes)}</span>
+        </h2>
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Concepto</th>
+                <th>Categoría</th>
+                <th>Enlace</th>
+                <th class="num">ISK</th>
+              </tr>
+            </thead>
+            <tbody>
+              {asientos.map((e) => (
+                <tr>
+                  <td>
+                    <a href={ruta(`/dia/${claveFecha(e.data.fecha)}/`)}>{fechaCorta(e.data.fecha)}</a>
+                  </td>
+                  <td>{e.data.concepto}</td>
+                  <td><span class="etiqueta">{e.data.categoria}</span></td>
+                  <td>
+                    {e.data.mision && (
+                      <a class="etiqueta cian" href={ruta(`/misiones/${e.data.mision.id}/`)}>
+                        misión →
+                      </a>
+                    )}
+                  </td>
+                  <td class:list={['num', e.data.tipo]}>
+                    {e.data.tipo === 'ingreso' ? '+' : '−'} {isk(e.data.isk)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    );
+  })}
+
+  {entradas.length === 0 && (
+    <div class="panel"><p class="vacio-panel">Sin movimientos registrados.</p></div>
+  )}
+</BaseLayout>
