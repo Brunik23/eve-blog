@@ -185,7 +185,12 @@ precio). El exportador la genera solo desde las hojas **Naves** y
 
 ## 8. Publicar (lo de GitHub)
 
-Con la terminal abierta en la carpeta del blog:
+### Opción fácil: el botón del escritorio
+
+Hay un icono **«Publicar bitacora»** en tu escritorio. Doble clic, se abre
+una ventana que hace todo sola y al final te dice si ha ido bien.
+
+### Opción normal: la terminal
 
 ```bash
 ./subir.sh
