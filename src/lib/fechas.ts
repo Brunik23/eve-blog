@@ -37,3 +37,14 @@ export function etiquetaMes(d: Date): string {
   }).format(d);
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+
+/**
+ * Número de día del personaje en New Eden a partir de `inicio` (YYYY-MM-DD).
+ * El día 1 es el propio día de inicio. Devuelve 0 si la fecha es anterior.
+ */
+export function diaNumero(d: Date, inicio: string): number {
+  const comienzo = Date.parse(`${inicio}T00:00:00Z`);
+  if (Number.isNaN(comienzo)) return 0;
+  const dias = Math.floor((d.valueOf() - comienzo) / 86_400_000) + 1;
+  return dias > 0 ? dias : 0;
+}

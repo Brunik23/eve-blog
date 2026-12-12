@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
 import { fechaCorta, claveFecha } from '../../lib/fechas';
 import { isk } from '../../lib/isk';
+import { enlaceNave } from '../../lib/naves';
 
 export async function getStaticPaths() {
   const entradas = await getCollection('misiones', (e) => !e.data.draft);
@@ -15,12 +16,15 @@ export async function getStaticPaths() {
 
 const { entrada } = Astro.props;
 const { Content } = await render(entrada);
-const { titulo, fecha, sector, seguridad, agente, contrato, recompensa_isk, naves, resultado } =
+const { titulo, fecha, sector, seguridad, agente, contrato, recompensa_isk, naves, resultado, imagen, bodega } =
   entrada.data;
 
 const claseSeguridad = seguridad >= 0.8 ? 'verde' : seguridad >= 0.5 ? 'oro' : 'rojo';
 const claseResultado =
   resultado === 'completada' ? 'verde' : resultado === 'fallida' ? 'rojo' : 'oro';
+
+// Enlace de cada nave a su ficha del hangar (si existe).
+const enlace = await enlaceNave();
 ---
 
 <BaseLayout titulo={titulo}>
@@ -37,11 +41,32 @@ const claseResultado =
       <span class={`etiqueta ${claseResultado}`}>{resultado}</span>
       <span class="etiqueta cian">{sector}</span>
       {agente && <span class="etiqueta">Agente: {agente}</span>}
-      {naves.map((n) => <span class="etiqueta">{n}</span>)}
+      {naves.map((n) => {
+        const id = enlace(n);
+        return id ? (
+          <a class="etiqueta cian" href={ruta(`/hangar/${id}/`)}>{n} →</a>
+        ) : (
+          <span class="etiqueta">{n}</span>
+        );
+      })}
       <span class="etiqueta oro">{isk(recompensa_isk)}</span>
     </p>
     {contrato && <p class="vacio-panel">Contrato: {contrato}</p>}
+    {bodega.length > 0 && (
+      <p>
+        {bodega.map((b) => (
+          <span class="etiqueta">Bodega: {b}</span>
+        ))}
+      </p>
+    )}
   </header>
+
+  {imagen && (
+    <figure class="panel">
+      <img src={ruta(imagen)} alt={titulo} style="max-width:100%;height:auto;display:block" />
+      <figcaption class="vacio-panel">Evidencia adjunta al contrato.</figcaption>
+    </figure>
+  )}
 
   <article class="panel entry">
     <Content />

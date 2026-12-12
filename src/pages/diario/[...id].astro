@@ -3,6 +3,7 @@ import { ruta } from '../../lib/url';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
 import { fechaCorta, claveFecha } from '../../lib/fechas';
+import { enlaceNave } from '../../lib/naves';
 
 export async function getStaticPaths() {
   const entradas = await getCollection('diario', (e) => !e.data.draft);
@@ -15,6 +16,8 @@ export async function getStaticPaths() {
 const { entrada } = Astro.props;
 const { Content } = await render(entrada);
 const { titulo, fecha, ubicacion, naves, animo } = entrada.data;
+
+const enlace = await enlaceNave();
 ---
 
 <BaseLayout titulo={titulo}>
@@ -29,7 +32,14 @@ const { titulo, fecha, ubicacion, naves, animo } = entrada.data;
       </a>
       {ubicacion && <span class="etiqueta cian">{ubicacion}</span>}
       {animo && <span class="etiqueta">{animo}</span>}
-      {naves.map((n) => <span class="etiqueta">{n}</span>)}
+      {naves.map((n) => {
+        const id = enlace(n);
+        return id ? (
+          <a class="etiqueta cian" href={ruta(`/hangar/${id}/`)}>{n} →</a>
+        ) : (
+          <span class="etiqueta">{n}</span>
+        );
+      })}
     </p>
   </header>
 

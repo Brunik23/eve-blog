@@ -12,3 +12,6 @@ dist/
 # Excluir la configuración local de Obsidian si no quieres sincronizarla
 # (déjalo comentado si quieres llevarla al repositorio)
 # .obsidian/
+
+# Python
+__pycache__/

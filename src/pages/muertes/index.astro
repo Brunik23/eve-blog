@@ -1,0 +1,79 @@
+---
+import { ruta } from '../../lib/url';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { fechaCorta, claveFecha } from '../../lib/fechas';
+import { iskCorto } from '../../lib/isk';
+
+/**
+ * Registro de pérdidas: un archivo = una nave perdida. La lista sirve para
+ * responder de un vistazo a «¿cuántas veces ha muerto?».
+ */
+const entradas = (await getCollection('muertes', (e) => !e.data.draft)).sort(
+  (a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf()
+);
+
+const totalPerdido = entradas.reduce((s, e) => s + e.data.perdida_isk, 0);
+const porNave = new Map<string, number>();
+for (const e of entradas) {
+  porNave.set(e.data.nave, (porNave.get(e.data.nave) ?? 0) + 1);
+}
+---
+
+<BaseLayout titulo="Registro de pérdidas">
+  <header class="encabezado-seccion">
+    <div class="ruta"><a href={ruta("/")}>Oficina</a> / Registro de pérdidas</div>
+    <h1>REGISTRO DE PÉRDIDAS</h1>
+    <p class="vacio-panel">
+      Muertes registradas: {entradas.length} · ISK perdidos: {iskCorto(totalPerdido)}
+    </p>
+  </header>
+
+  {entradas.length > 0 ? (
+    <>
+      <div class="tabla-contenedor panel">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Nave</th>
+              <th>Causa</th>
+              <th>Lugar</th>
+              <th class="num">Pérdida</th>
+              <th>Relato</th>
+            </tr>
+          </thead>
+          <tbody>
+            {entradas.map((e) => (
+              <tr>
+                <td>
+                  <a href={ruta(`/dia/${claveFecha(e.data.fecha)}/`)}>{fechaCorta(e.data.fecha)}</a>
+                </td>
+                <td>
+                  <span class="etiqueta rojo">{e.data.nave}</span>
+                </td>
+                <td>{e.data.causa}</td>
+                <td>{e.data.lugar ?? '—'}</td>
+                <td class="num gasto">{e.data.perdida_isk > 0 ? iskCorto(e.data.perdida_isk) : '—'}</td>
+                <td><a href={ruta(`/muertes/${e.id}/`)}>abrir →</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <section class="panel separador">
+        <h2 class="panel-titulo">Por nave <span>{porNave.size}</span></h2>
+        <p>
+          {[...porNave.entries()].map(([nave, veces]) => (
+            <span class="etiqueta">
+              {nave} × {veces}
+            </span>
+          ))}
+        </p>
+      </section>
+    </>
+  ) : (
+    <div class="panel"><p class="vacio-panel">Ninguna muerte registrada. Que así siga.</p></div>
+  )}
+</BaseLayout>

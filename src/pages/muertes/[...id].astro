@@ -1,0 +1,41 @@
+---
+import { ruta } from '../../lib/url';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { fechaCorta, claveFecha } from '../../lib/fechas';
+import { isk } from '../../lib/isk';
+
+export async function getStaticPaths() {
+  const entradas = await getCollection('muertes', (e) => !e.data.draft);
+  return entradas.map((entrada) => ({
+    params: { id: entrada.id },
+    props: { entrada },
+  }));
+}
+
+const { entrada } = Astro.props;
+const { Content } = await render(entrada);
+const { fecha, titulo, nave, causa, lugar, perdida_isk } = entrada.data;
+---
+
+<BaseLayout titulo={titulo}>
+  <header class="encabezado-seccion">
+    <div class="ruta">
+      <a href={ruta("/")}>Oficina</a> / <a href={ruta("/muertes/")}>Registro de pérdidas</a> / {fechaCorta(fecha)}
+    </div>
+    <h1>{titulo}</h1>
+    <p>
+      <a class="etiqueta oro" href={ruta(`/dia/${claveFecha(fecha)}/`)}>
+        Registro completo del {fechaCorta(fecha)} →
+      </a>
+      <span class="etiqueta rojo">{nave}</span>
+      <span class="etiqueta">{causa}</span>
+      {lugar && <span class="etiqueta cian">{lugar}</span>}
+      {perdida_isk > 0 && <span class="etiqueta oro">− {isk(perdida_isk)}</span>}
+    </p>
+  </header>
+
+  <article class="panel entry">
+    <Content />
+  </article>
+</BaseLayout>

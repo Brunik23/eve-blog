@@ -3,8 +3,9 @@ import { ruta } from '../../lib/url';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FichaMision from '../../components/FichaMision.astro';
 import { getCollection, render } from 'astro:content';
-import { claveFecha, fechaCorta, fechaLarga } from '../../lib/fechas';
+import { claveFecha, fechaCorta, fechaLarga, diaNumero } from '../../lib/fechas';
 import { isk, iskCorto } from '../../lib/isk';
+import { sitio } from '../../config';
 
 /**
  * Una página por cada fecha con registros: enlaza misiones, movimientos de ISK,
@@ -12,11 +13,12 @@ import { isk, iskCorto } from '../../lib/isk';
  * primaria del archivo.
  */
 export async function getStaticPaths() {
-  const [diario, misiones, movimientos, naves] = await Promise.all([
+  const [diario, misiones, movimientos, naves, muertes] = await Promise.all([
     getCollection('diario', (e) => !e.data.draft),
     getCollection('misiones', (e) => !e.data.draft),
     getCollection('libro-mayor', (e) => !e.data.draft),
     getCollection('hangar', (e) => !e.data.draft),
+    getCollection('muertes', (e) => !e.data.draft),
   ]);
 
   const claves = new Set<string>();
@@ -24,17 +26,19 @@ export async function getStaticPaths() {
   for (const e of misiones) claves.add(claveFecha(e.data.fecha));
   for (const e of movimientos) claves.add(claveFecha(e.data.fecha));
   for (const e of naves) claves.add(claveFecha(e.data.fecha_actualizacion));
+  for (const e of muertes) claves.add(claveFecha(e.data.fecha));
 
   return [...claves].sort().map((fecha) => ({ params: { fecha } }));
 }
 
 const fechaParam = Astro.params.fecha!;
 
-const [diario, misiones, movimientos, naves] = await Promise.all([
+const [diario, misiones, movimientos, naves, muertes] = await Promise.all([
   getCollection('diario', (e) => !e.data.draft),
   getCollection('misiones', (e) => !e.data.draft),
   getCollection('libro-mayor', (e) => !e.data.draft),
   getCollection('hangar', (e) => !e.data.draft),
+  getCollection('muertes', (e) => !e.data.draft),
 ]);
 
 const mismaFecha = (f: Date) => claveFecha(f) === fechaParam;
@@ -53,6 +57,10 @@ const diarioDia = diario
 
 const navesDia = naves.filter((e) => mismaFecha(e.data.fecha_actualizacion));
 
+const muertesDia = muertes
+  .filter((e) => mismaFecha(e.data.fecha))
+  .sort((a, b) => a.data.titulo.localeCompare(b.data.titulo, 'es'));
+
 const ingresosDia = movimientosDia
   .filter((e) => e.data.tipo === 'ingreso')
   .reduce((s, e) => s + e.data.isk, 0);
@@ -68,6 +76,7 @@ const todasLasClaves = [
     ...misiones.map((e) => claveFecha(e.data.fecha)),
     ...movimientos.map((e) => claveFecha(e.data.fecha)),
     ...naves.map((e) => claveFecha(e.data.fecha_actualizacion)),
+    ...muertes.map((e) => claveFecha(e.data.fecha)),
   ]),
 ].sort();
 
@@ -87,8 +96,14 @@ const diarioRenderizado = await Promise.all(
 );
 
 const [fechaObj] = [new Date(Date.UTC(Number(anio), Number(mes) - 1, Number(dia)))];
+const diaDelPersonaje = diaNumero(fechaObj, sitio.inicio);
 const hayAlgo =
-  misionesDia.length + movimientosDia.length + diarioDia.length + navesDia.length > 0;
+  misionesDia.length +
+    movimientosDia.length +
+    diarioDia.length +
+    navesDia.length +
+    muertesDia.length >
+  0;
 ---
 
 <BaseLayout titulo={`Registro del ${fechaCorta(fechaObj)}`}>
@@ -96,6 +111,9 @@ const hayAlgo =
     <div class="ruta"><a href={ruta("/")}>Oficina</a> / Registro diario / {fechaParam}</div>
     <h1>{fechaLarga(fechaObj).toUpperCase()}</h1>
     <p class="vacio-panel">
+      {diaDelPersonaje > 0 && (
+        <>DÍA {diaDelPersonaje} EN NEW EDEN · </>
+      )}
       LLAVE PRIMARIA: {fechaParam} · {hayAlgo ? 'registros enlazados encontrados' : 'sin registros'}
     </p>
   </header>
@@ -175,6 +193,26 @@ const hayAlgo =
           <a class="etiqueta cian" href={ruta(`/hangar/${n.id}/`)}>{n.data.nombre}</a>
         ))}
       </p>
+    </section>
+  )}
+
+  {muertesDia.length > 0 && (
+    <section class="panel separador">
+      <h2 class="panel-titulo">Pérdidas del día <span>{muertesDia.length}</span></h2>
+      {muertesDia.map((e) => (
+        <article class="entry">
+          <h3>
+            <a href={ruta(`/muertes/${e.id}/`)}>{e.data.titulo}</a>
+            <span class="etiqueta rojo">{e.data.nave}</span>
+            <span class="etiqueta">{e.data.causa}</span>
+            {e.data.lugar && <span class="etiqueta cian">{e.data.lugar}</span>}
+            {e.data.perdida_isk > 0 && (
+              <span class="etiqueta oro">− {isk(e.data.perdida_isk)}</span>
+            )}
+          </h3>
+          <hr />
+        </article>
+      ))}
     </section>
   )}
 

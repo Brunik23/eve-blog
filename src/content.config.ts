@@ -33,6 +33,10 @@ const misiones = defineCollection({
     recompensa_isk: z.number().default(0),
     naves: z.array(z.string()).default([]),
     resultado: z.enum(['completada', 'fallida', 'en curso']).default('en curso'),
+    /** Ruta de la imagen del contrato dentro de public/ (opcional). */
+    imagen: z.string().optional(),
+    /** Lo que se gastó en la bodega durante la misión: balas, drones… */
+    bodega: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),
 });
@@ -68,9 +72,25 @@ const hangar = defineCollection({
   }),
 });
 
+// Muertes del personaje: un archivo = una pérdida de nave.
+const muertes = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './4_Muertes' }),
+  schema: z.object({
+    fecha: z.coerce.date(),
+    titulo: z.string(),
+    nave: z.string(),
+    causa: z.string(),
+    lugar: z.string().optional(),
+    /** ISK perdidos (casco + equipo) en el accidente. */
+    perdida_isk: z.number().default(0),
+    draft: z.boolean().default(false),
+  }),
+});
+
 export const collections = {
   diario,
   misiones,
   'libro-mayor': libroMayor,
   hangar,
+  muertes,
 };
