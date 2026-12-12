@@ -5,11 +5,13 @@ export const sitio = {
   personaje: 'Tu Personaje',
   corporacion: 'Tu Corporación',
   /**
-   * Primer día del personaje en New Eden (YYYY-MM-DD). Cada fecha posterior
-   * se numera a partir de aquí: «DÍA 324 EN NEW EDEN».
-   * Con este valor, el 12/12/2026 es el día 324.
+   * Primer día del personaje en New Eden (YYYY-MM-DD). Si está vacío, el
+   * contador «DÍA N EN NEW EDEN» no aparece en las páginas de día.
+   *
+   * Ejemplo: con '2026-01-23', el 12/12/2026 sería el día 324.
+   * Pon aquí la fecha real de tu primera partida cuando la tengas.
    */
-  inicio: '2026-01-23',
+  inicio: '',
   /** Frase que aparece en la cabecera tipo "documento clasificado". */
   aviso:
     'DOCUMENTO CLASIFICADO — Distribución restringida. Acceso concedido por interpuesta persona.',

@@ -43,6 +43,7 @@ export function etiquetaMes(d: Date): string {
  * El día 1 es el propio día de inicio. Devuelve 0 si la fecha es anterior.
  */
 export function diaNumero(d: Date, inicio: string): number {
+  if (!inicio) return 0;              // contador sin configurar: no se muestra
   const comienzo = Date.parse(`${inicio}T00:00:00Z`);
   if (Number.isNaN(comienzo)) return 0;
   const dias = Math.floor((d.valueOf() - comienzo) / 86_400_000) + 1;
