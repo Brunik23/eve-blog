@@ -21,3 +21,4 @@ __pycache__/
 
 # Sistema
 *.swp
+.obsidian/workspace.json
