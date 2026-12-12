@@ -3,6 +3,8 @@
   "useMarkdownLinks": true,
   "alwaysUpdateLinks": true,
   "newLinkFormat": "shortest",
+  "newFileLocation": "folder",
+  "newFileFolderPath": "0_Diario",
   "templates": {
     "folder": "9_Plantillas"
   }

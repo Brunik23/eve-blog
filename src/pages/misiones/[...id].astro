@@ -5,6 +5,7 @@ import { getCollection, render } from 'astro:content';
 import { fechaCorta, claveFecha } from '../../lib/fechas';
 import { isk } from '../../lib/isk';
 import { enlaceNave } from '../../lib/naves';
+import { urlImagen } from '../../lib/imagenes';
 
 export async function getStaticPaths() {
   const entradas = await getCollection('misiones', (e) => !e.data.draft);
@@ -63,7 +64,7 @@ const enlace = await enlaceNave();
 
   {imagen && (
     <figure class="panel">
-      <img src={ruta(imagen)} alt={titulo} style="max-width:100%;height:auto;display:block" />
+      <img src={urlImagen(imagen)} alt={titulo} style="max-width:100%;height:auto;display:block" />
       <figcaption class="vacio-panel">Evidencia adjunta al contrato.</figcaption>
     </figure>
   )}

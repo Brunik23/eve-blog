@@ -8,7 +8,7 @@ fecha_actualizacion: 2026-12-12
 draft: false
 ---
 
-![Tristan](/imagenes/placeholder.svg)
+![Tristan](placeholder.svg)
 
 ## Equipamiento
 

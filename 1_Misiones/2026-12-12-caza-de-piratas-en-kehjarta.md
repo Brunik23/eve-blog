@@ -8,7 +8,7 @@ contrato: "Contrato de caza: purga de piratas en el sector"
 recompensa_isk: 24000
 naves: ["Tristan"]
 resultado: completada
-imagen: "imagenes/placeholder.svg"
+imagen: "placeholder.svg"
 bodega:
   - "400 balas de Tritanio (2 cargas de 200, una por arma)"
   - "3 drones desplegados, los tres sobrevivieron sin daños"
