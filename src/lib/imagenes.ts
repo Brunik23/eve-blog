@@ -21,6 +21,12 @@ export function urlImagen(p: string): string {
   if (/^(https?:|data:)/i.test(p)) return p;
 
   let u = String(p).trim().split(/[?#]/)[0];
+  // Nombres con espacios (Obsidian los escribe como %20).
+  try {
+    u = decodeURIComponent(u);
+  } catch {
+    /* se queda como está */
+  }
   while (u.startsWith('./')) u = u.slice(2);
   while (u.startsWith('../')) u = u.slice(3);
   if (u.startsWith('public/')) u = u.slice('public/'.length);
@@ -35,5 +41,5 @@ export function urlImagen(p: string): string {
   const base = import.meta.env.BASE_URL.endsWith('/')
     ? import.meta.env.BASE_URL.slice(0, -1)
     : import.meta.env.BASE_URL;
-  return `${base}${u}`;
+  return encodeURI(`${base}${u}`);
 }

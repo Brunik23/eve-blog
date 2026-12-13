@@ -26,6 +26,12 @@ function rutasImagenesObsidian(base = '/') {
   const normalizar = (url) => {
     if (externa.test(url)) return url;
     let u = url.split(/[?#]/)[0];
+    // Obsidian codifica los espacios de los nombres de archivo (%20).
+    try {
+      u = decodeURIComponent(u);
+    } catch {
+      /* nombre raro: se queda como está */
+    }
     while (u.startsWith('./')) u = u.slice(2);
     while (u.startsWith('../')) u = u.slice(3);
     if (u.startsWith('public/')) u = u.slice('public/'.length);
@@ -39,7 +45,7 @@ function rutasImagenesObsidian(base = '/') {
     }
 
     if (prefijo && !u.startsWith(prefijo + '/')) u = prefijo + u;
-    return u;
+    return encodeURI(u);
   };
 
   const caminar = (node) => {
